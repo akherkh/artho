@@ -28,19 +28,6 @@ jobs:
       - name: Create Android platform folder
         run: flutter create --platforms=android --org com.artho --project-name artho .
 
-      - name: Fix flutter extension for speech_to_text
-        run: |
-          if [ -f android/build.gradle ]; then
-            sed -i 's|buildscript {|buildscript {\n    ext.flutter = [\n        compileSdkVersion: 34,\n        minSdkVersion: 21,\n        targetSdkVersion: 34,\n        ndkVersion: "25.1.8937393"\n    ]|' android/build.gradle
-            echo "Injected ext.flutter into android/build.gradle"
-          elif [ -f android/build.gradle.kts ]; then
-            sed -i 's|buildscript {|buildscript {\n    extra["flutter"] = mapOf(\n        "compileSdkVersion" to 34,\n        "minSdkVersion" to 21,\n        "targetSdkVersion" to 34,\n        "ndkVersion" to "25.1.8937393"\n    )|' android/build.gradle.kts
-            echo "Injected ext.flutter into android/build.gradle.kts"
-          else
-            echo "ERROR: No root build.gradle found"
-            exit 1
-          fi
-
       - name: Inject Firebase google-services.json
         run: |
           if [ -f firebase/google-services.json ]; then
