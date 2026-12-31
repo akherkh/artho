@@ -30,37 +30,45 @@ jobs:
 
       - name: Patch compileSdk for speech_to_text plugin
         run: |
-          # Handle both .gradle and .gradle.kts
           if [ -f android/app/build.gradle ]; then
             sed -i 's|compileSdkVersion flutter.compileSdkVersion|compileSdkVersion 34|' android/app/build.gradle
             sed -i 's|minSdkVersion flutter.minSdkVersion|minSdkVersion 21|' android/app/build.gradle
-            echo "Patched build.gradle"
+            echo "Patched android/app/build.gradle"
           elif [ -f android/app/build.gradle.kts ]; then
             sed -i 's|compileSdk = flutter.compileSdkVersion|compileSdk = 34|' android/app/build.gradle.kts
             sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts
-            echo "Patched build.gradle.kts"
+            echo "Patched android/app/build.gradle.kts"
           else
             echo "ERROR: No build.gradle or build.gradle.kts found"
             exit 1
-          figit
+          fi
 
       - name: Inject Firebase google-services.json
         run: |
           if [ -f firebase/google-services.json ]; then
             cp firebase/google-services.json android/app/google-services.json
+            echo "Copied firebase/google-services.json"
           else
-            echo "⚠️ No firebase/google-services.json found. Firebase will be disabled in build."
+            echo "No firebase/google-services.json found. Firebase cloud sync will be skipped."
           fi
 
       - name: Patch Android Gradle for Google Services
         run: |
           if [ -f firebase/google-services.json ]; then
-            # Add google-services plugin to app/build.gradle.kts
-            sed -i 's|id("com.android.application")|id("com.android.application")\n    id("com.google.gms.google-services")|' android/app/build.gradle.kts
-            # Add classpath to root build.gradle.kts
-            if [ -f android/build.gradle.kts ]; then
+            if [ -f android/app/build.gradle ]; then
+              sed -i 's|apply plugin: "com.android.application"|apply plugin: "com.android.application"\napply plugin: "com.google.gms.google-services"|' android/app/build.gradle
+            elif [ -f android/app/build.gradle.kts ]; then
+              sed -i 's|id("com.android.application")|id("com.android.application")\n    id("com.google.gms.google-services")|' android/app/build.gradle.kts
+            fi
+
+            if [ -f android/build.gradle ]; then
+              sed -i 's|classpath "com.android.tools.build:gradle"|classpath "com.android.tools.build:gradle"\n        classpath "com.google.gms:google-services:4.4.2"|' android/build.gradle
+            elif [ -f android/build.gradle.kts ]; then
               sed -i 's|dependencies {|dependencies {\n        classpath("com.google.gms:google-services:4.4.2")|' android/build.gradle.kts
             fi
+            echo "Patched Gradle for Google Services"
+          else
+            echo "Skipping Google Services Gradle patch."
           fi
 
       - name: Install dependencies
