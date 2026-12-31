@@ -1,4 +1,4 @@
-name: Build ARTHO Android APK
+name: Build ARTHO Full Android APK
 
 on:
   push:
@@ -22,11 +22,27 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.19.0'
+          flutter-version: '3.24.0'
           channel: 'stable'
 
-      - name: Generate Android platform folder
-        run: flutter create --platforms=android .
+      - name: Create Android platform folder
+        run: flutter create --platforms=android --org com.artho --project-name artho .
+
+      - name: Inject Firebase google-services.json
+        run: |
+          if [ -f firebase/google-services.json ]; then
+            cp firebase/google-services.json android/app/google-services.json
+          else
+            echo "⚠️ No firebase/google-services.json found. Firebase will be disabled in build."
+          fi
+
+      - name: Patch Android Gradle for Google Services
+        run: |
+          if [ -f firebase/google-services.json ]; then
+            # Add google-services plugin to android/build.gradle.kts and app/build.gradle.kts
+            sed -i 's|id("com.android.application")|id("com.android.application")\n    id("com.google.gms.google-services")|' android/app/build.gradle.kts
+            echo 'classpath("com.google.gms:google-services:4.4.2")' >> android/build.gradle.kts
+          fi
 
       - name: Install dependencies
         run: flutter pub get
@@ -37,5 +53,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: artho-release-apk
+          name: artho-full-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk

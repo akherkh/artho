@@ -1,6 +1,6 @@
 name: artho
-description: ARTHO - Personal Income and Expense Manager
-version: 1.0.0+1
+description: ARTHO - Full Personal Income & Expense Manager
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -8,12 +8,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.6
+  cupertino_icons: ^1.0.8
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  speech_to_text: ^7.0.0
+  fl_chart: ^0.69.0
+  intl: ^0.19.0
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  csv: ^6.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.1
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
